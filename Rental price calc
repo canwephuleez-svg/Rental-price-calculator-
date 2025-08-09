@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rental Car Pricing Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM from CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- This is the root div where the React app will be rendered -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Destructure React hooks from the global React object
+        const { useState, useEffect } = React;
+        // Destructure createRoot from the global ReactDOM object
+        const { createRoot } = ReactDOM;
+
+        // The car database with all pricing details
+        const carDatabase = {
+            "T35581": { model: "2019 AUDI A4 RS4 BODY KIT - WHITE", deposit: 2000, noDeposit: 30, daily: 215.00, weekly: 1400.00, monthly: 4900.00, isOnSale: false },
+            "X36269": { model: "2019 BMW 530I M5 BODY KIT - SILVER", deposit: 3000, noDeposit: 40, daily: 275.00, weekly: 1800.00, monthly: 6000.00, isOnSale: false },
+            "V70672": { model: "2019 BMW Z4 CONVERTIBLE M40I BODY KIT - WHITE", deposit: 3000, noDeposit: 40, daily: 350.00, weekly: 2200.00, monthly: 7000.00, isOnSale: false },
+            "Q45440": { model: "2019 FIAT 124 ABARTH - RED", deposit: 2000, noDeposit: 30, daily: 180.00, weekly: 1175.00, monthly: 4000.00, isOnSale: false },
+            "X93757": { model: "2019 MERCEDES BENZ C300 COUPE 2019 - WHITE", deposit: 3000, noDeposit: 40, daily: 275.00, weekly: 1800.00, monthly: 5500.00, isOnSale: false },
+            "S41215": { model: "2019 MERCEDES SLC 300 HARDTOP CONVERTIBLE - BLACK", deposit: 2000, noDeposit: 30, daily: 275.00, weekly: 1750.00, monthly: 6000.00, isOnSale: false },
+            "Y93618": { model: "2020 AUDI A5 CONVERTIBLE - GRAY", deposit: 2000, noDeposit: 30, daily: 300.00, weekly: 1900.00, monthly: 7000.00, isOnSale: false },
+            "M36142": { model: "2020 BMW 330I Silver", deposit: 2000, noDeposit: 30, daily: 275.00, weekly: 1800.00, monthly: 6000.00, isOnSale: false },
+            "S96978": { model: "2020 BMW 330I M340I BODY KIT - BLACK", deposit: 2000, noDeposit: 30, daily: 275.00, weekly: 1800.00, monthly: 6000.00, isOnSale: false },
+            "U59286": { model: "2020 BMW 330I M340I BODY KIT - RED", deposit: 2000, noDeposit: 30, daily: 275.00, weekly: 1800.00, monthly: 6000.00, isOnSale: false },
+            "X58036": { model: "2020 BMW 530I M5 COMPETITION BODY KIT - WHITE", deposit: 3000, noDeposit: 40, daily: 300.00, weekly: 1900.00, monthly: 6750.00, isOnSale: false },
+            "P1248": { model: "2020 BMW 740LI M760I BODY KIT - (NARDO GRAY)", deposit: 3000, noDeposit: 40, daily: 450.00, weekly: 3000.00, monthly: 9000.00, isOnSale: false },
+            "Y93617": { model: "2020 BMW X4 X4M BODY KIT - BLACK", deposit: 3000, noDeposit: 40, daily: 299.00, weekly: 1950.00, monthly: 7250.00, isOnSale: false },
+            "T65576": { model: "2020 FORD MUSTANG V4 TURBO + SHELBY 350 BODY KIT - RED", deposit: 2000, noDeposit: 30, daily: 250.00, weekly: 1625.00, monthly: 5000.00, isOnSale: false },
+            "K34428": { model: "2020 MAZDA MX-5 SOFT TOP CONVERTIBLE - RED (2 SEAT)", deposit: 2000, noDeposit: 30, daily: 200.00, weekly: 1300.00, monthly: 4000.00, isOnSale: false },
+            "R68735": { model: "2020 MERCEDES CLA 250 BLACK EDITION BODY KIT", deposit: 3000, noDeposit: 40, daily: 300.00, weekly: 1900.00, monthly: 6500.00, isOnSale: false },
+            "K34485": { model: "2021 AUDI A5 RS5 BODY KIT - WHITE", deposit: 2000, noDeposit: 30, daily: 275.00, weekly: 1800.00, monthly: 7000.00, isOnSale: false },
+            "U98538": { model: "2021 AUDI Q3 RS3 BODY KIT - WHITE", deposit: 3000, noDeposit: 40, daily: 275.00, weekly: 1850.00, monthly: 6500.00, isOnSale: false },
+            "Y56825": { model: "2021 BMW 330I M3 COMPETITION BODY KIT - BLACK", deposit: 2000, noDeposit: 30, daily: 375.00, weekly: 2250.00, monthly: 8000.00, isOnSale: false },
+            "Y56824": { model: "2021 BMW 430I CONVERTIBLE M4 BODY KIT UPGRADED EXHAUST - WHITE", deposit: 3000, noDeposit: 40, daily: 375.00, weekly: 2400.00, monthly: 8500.00, isOnSale: false },
+            "K35389": { model: "2021 BMW X6 BITURBO X6M BODY KIT - GRAY", deposit: 3000, noDeposit: 40, daily: 550.00, weekly: 3500.00, monthly: 13500.00, isOnSale: false },
+            "Y56823": { model: "2021 BMW Z4 TOP CONVERTIBLE - BLACK", deposit: 3000, noDeposit: 40, daily: 375.00, weekly: 2400.00, monthly: 8500.00, isOnSale: false },
+            "J69768": { model: "2021 NISSAN PATROL PLATINUM 400 HP - WHITE", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "V61198": { model: "2021 NISSAN PATROL V8 NISMO BODY KIT 400 HP - WHITE", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "V23972": { model: "2022 AUDI Q3 - WHITE", deposit: 3000, noDeposit: 40, daily: 275.00, weekly: 1775.00, monthly: 6500.00, isOnSale: false },
+            "D32385": { model: "2022 AUDI Q3 RS3 BODY KIT - ORANGE", deposit: 3000, noDeposit: 40, daily: 233.75, weekly: 1572.50, monthly: 5950.00, isOnSale: true },
+            "Z78276": { model: "2022 MASERATI GHIBLI S MODENA EDITION BODY KIT - WHITE", deposit: 3000, noDeposit: 40, daily: 350.00, weekly: 2350.00, monthly: 8000.00, isOnSale: false },
+            "V23985": { model: "2022 MERCEDES GLC 300", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "G70765": { model: "2022 MERCEDES GLC 300 AMG LINE - BLACK", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "C47659": { model: "2023 AUDI Q5 - BLACK", deposit: 3000, noDeposit: 40, daily: 276.25, weekly: 1785.00, monthly: 6587.50, isOnSale: true },
+            "X75983": { model: "2023 AUDI Q5 - BLACK", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "Q87769": { model: "2023 Audi Q5 - GREY", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "CC27060": { model: "2023 AUDI Q7 - SILVER", deposit: 3000, noDeposit: 40, daily: 475.00, weekly: 3050.00, monthly: 11500.00, isOnSale: false },
+            "Q83761": { model: "2023 BMW 330I - WHITE", deposit: 2000, noDeposit: 30, daily: 350.00, weekly: 2300.00, monthly: 8250.00, isOnSale: false },
+            "U59287": { model: "2023 BMW X3 - WHITE", deposit: 3000, noDeposit: 40, daily: 325.00, weekly: 2100.00, monthly: 7750.00, isOnSale: false },
+            "Q1248": { model: "2023 CHEVROLET CORVETTE CONVERTIBLE 3LT - BLUE", deposit: 5000, noDeposit: 50, daily: 700.00, weekly: 4400.00, monthly: 16000.00, isOnSale: false },
+            "V59352": { model: "2023 MASERATI GHIBLI S MODENA EDITION BODY KIT - BLACK", deposit: 3000, noDeposit: 40, daily: 403.75, weekly: 2442.50, monthly: 8500.00, isOnSale: true },
+            "DD66321": { model: "2024 BMW 440i WHITE", deposit: 3000, noDeposit: 40, daily: 600.00, weekly: 3500.00, monthly: 12000.00, isOnSale: false },
+            "T1248": { model: "2024 BMW 740LI WITH M760LI BODY KIT – White", deposit: 3000, noDeposit: 40.00, daily: 800.00, weekly: 5000.00, monthly: 18000.00, isOnSale: false },
+            "CC27061": { model: "2024 FORD MUSTANG CONVERTIBLE GT BODY KIT - WHITE", deposit: 2000, noDeposit: 30, daily: 375.00, weekly: 2350.00, monthly: 8750.00, isOnSale: false },
+            "T61805": { model: "2024 FORD MUSTANG GT BODY KIT - BLACK - ECOBOOST", deposit: 2000, noDeposit: 30, daily: 375.00, weekly: 2350.00, monthly: 8750.00, isOnSale: false },
+            "DD32696": { model: "2024 FORD MUSTANG GT BODY KIT - BLACK (NEW)", deposit: 2000, noDeposit: 30, daily: 375.00, weekly: 2350.00, monthly: 8750.00, isOnSale: false },
+            "W59479": { model: "2024 MERCEDES CLA 250 - SILVER", deposit: 3000, noDeposit: 40, daily: 375.00, weekly: 2450.00, monthly: 8750.00, isOnSale: false },
+        };
+
